@@ -1,0 +1,1389 @@
+<!doctype html>
+<html lang="en" class="h-full">
+ <head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>MediCare Patient Management System</title>
+  <script src="/_sdk/data_sdk.js"></script>
+  <script src="/_sdk/element_sdk.js"></script>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&amp;display=swap" rel="stylesheet">
+  <style>
+    body {
+      box-sizing: border-box;
+    }
+    
+    * {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+    }
+    
+    .status-badge {
+      display: inline-flex;
+      align-items: center;
+      padding: 4px 12px;
+      border-radius: 12px;
+      font-size: 12px;
+      font-weight: 500;
+      letter-spacing: 0.3px;
+    }
+    
+    .status-critical {
+      background-color: #fef2f2;
+      color: #991b1b;
+      border: 1px solid #fecaca;
+    }
+    
+    .status-stable {
+      background-color: #f0fdf4;
+      color: #166534;
+      border: 1px solid #bbf7d0;
+    }
+    
+    .status-recovering {
+      background-color: #fffbeb;
+      color: #92400e;
+      border: 1px solid #fde68a;
+    }
+    
+    .card {
+      background: white;
+      border-radius: 8px;
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.08);
+      transition: box-shadow 0.2s ease;
+    }
+    
+    .card:hover {
+      box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+    }
+    
+    .stat-card {
+      background: white;
+      border-radius: 10px;
+      padding: 20px;
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.06);
+      border: 1px solid #e5e7eb;
+    }
+    
+    .nav-item {
+      display: flex;
+      align-items: center;
+      padding: 12px 16px;
+      color: #6b7280;
+      border-radius: 8px;
+      cursor: pointer;
+      transition: all 0.15s ease;
+      font-weight: 500;
+      margin-bottom: 4px;
+    }
+    
+    .nav-item:hover {
+      background-color: #f3f4f6;
+      color: #111827;
+    }
+    
+    .nav-item.active {
+      background-color: #dbeafe;
+      color: #1e40af;
+    }
+    
+    .table-row {
+      border-bottom: 1px solid #f3f4f6;
+      transition: background-color 0.15s ease;
+    }
+    
+    .table-row:hover {
+      background-color: #f9fafb;
+    }
+    
+    .btn {
+      padding: 10px 20px;
+      border-radius: 6px;
+      font-weight: 500;
+      font-size: 14px;
+      cursor: pointer;
+      transition: all 0.15s ease;
+      border: none;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+    }
+    
+    .btn-primary {
+      background-color: #2563eb;
+      color: white;
+    }
+    
+    .btn-primary:hover {
+      background-color: #1d4ed8;
+    }
+    
+    .btn-secondary {
+      background-color: #f3f4f6;
+      color: #374151;
+      border: 1px solid #d1d5db;
+    }
+    
+    .btn-secondary:hover {
+      background-color: #e5e7eb;
+    }
+    
+    .form-input {
+      width: 100%;
+      padding: 10px 12px;
+      border: 1px solid #d1d5db;
+      border-radius: 6px;
+      font-size: 14px;
+      transition: all 0.15s ease;
+    }
+    
+    .form-input:focus {
+      outline: none;
+      border-color: #2563eb;
+      box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.1);
+    }
+    
+    .timeline-item {
+      position: relative;
+      padding-left: 32px;
+      padding-bottom: 24px;
+    }
+    
+    .timeline-item::before {
+      content: '';
+      position: absolute;
+      left: 6px;
+      top: 24px;
+      bottom: 0;
+      width: 2px;
+      background-color: #e5e7eb;
+    }
+    
+    .timeline-item:last-child::before {
+      display: none;
+    }
+    
+    .timeline-dot {
+      position: absolute;
+      left: 0;
+      top: 4px;
+      width: 14px;
+      height: 14px;
+      border-radius: 50%;
+      background-color: #2563eb;
+      border: 3px solid white;
+      box-shadow: 0 0 0 2px #2563eb;
+    }
+    
+    .loading-spinner {
+      border: 2px solid #f3f4f6;
+      border-top: 2px solid #2563eb;
+      border-radius: 50%;
+      width: 16px;
+      height: 16px;
+      animation: spin 0.8s linear infinite;
+    }
+    
+    @keyframes spin {
+      0% { transform: rotate(0deg); }
+      100% { transform: rotate(360deg); }
+    }
+    
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background-color: rgba(0, 0, 0, 0.5);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      z-index: 50;
+      animation: fadeIn 0.2s ease;
+    }
+    
+    @keyframes fadeIn {
+      from { opacity: 0; }
+      to { opacity: 1; }
+    }
+    
+    .modal-content {
+      background: white;
+      border-radius: 12px;
+      padding: 24px;
+      max-width: 600px;
+      width: 90%;
+      max-height: 80%;
+      overflow-y: auto;
+      box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1);
+      animation: slideUp 0.2s ease;
+    }
+    
+    @keyframes slideUp {
+      from { transform: translateY(20px); opacity: 0; }
+      to { transform: translateY(0); opacity: 1; }
+    }
+    
+    .notification {
+      position: fixed;
+      top: 20px;
+      right: 20px;
+      background: white;
+      padding: 16px 20px;
+      border-radius: 8px;
+      box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1);
+      border-left: 4px solid #10b981;
+      z-index: 100;
+      animation: slideInRight 0.3s ease;
+    }
+    
+    @keyframes slideInRight {
+      from { transform: translateX(100%); opacity: 0; }
+      to { transform: translateX(0); opacity: 1; }
+    }
+  </style>
+  <style>@view-transition { navigation: auto; }</style>
+ </head>
+ <body class="h-full w-full" style="margin: 0; background-color: #f9fafb;">
+  <div id="app" class="h-full w-full" style="display: flex; flex-direction: column;"></div>
+  <script>
+    const defaultConfig = {
+      primary_color: "#2563eb",
+      secondary_surface_color: "#ffffff",
+      text_color: "#111827",
+      primary_action_color: "#2563eb",
+      secondary_action_color: "#6b7280",
+      system_name: "MediCare HMS",
+      facility_name: "Central Medical Center",
+      total_patients_label: "Total Patients",
+      critical_cases_label: "Critical Cases",
+      todays_visits_label: "Today's Visits"
+    };
+    
+    let currentUser = null;
+    let currentView = 'login';
+    let patients = [];
+    let selectedPatient = null;
+    let isLoading = false;
+    
+    const ROLES = {
+      DOCTOR: 'doctor',
+      STAFF: 'staff',
+      VIEWER: 'viewer'
+    };
+    
+    const DEMO_USERS = [
+      { username: 'dr.smith', password: 'doctor123', role: ROLES.DOCTOR, name: 'Dr. Sarah Smith' },
+      { username: 'nurse.jones', password: 'staff123', role: ROLES.STAFF, name: 'Emily Jones' },
+      { username: 'viewer', password: 'view123', role: ROLES.VIEWER, name: 'Guest User' }
+    ];
+    
+    const dataHandler = {
+      onDataChanged(data) {
+        patients = data.filter(p => p.type === 'patient').map(p => ({
+          ...p,
+          lastVisit: p.lastVisit ? new Date(p.lastVisit) : null,
+          createdAt: p.createdAt ? new Date(p.createdAt) : new Date()
+        }));
+        
+        if (currentView === 'dashboard' || currentView === 'patients' || currentView === 'patient-detail') {
+          renderCurrentView();
+        }
+      }
+    };
+    
+    async function initializeSDKs() {
+      const initResult = await window.dataSdk.init(dataHandler);
+      if (!initResult.isOk) {
+        console.error("Failed to initialize data SDK");
+      }
+      
+      if (window.elementSdk) {
+        window.elementSdk.init({
+          defaultConfig,
+          onConfigChange: async (config) => {
+            document.documentElement.style.setProperty('--primary-color', config.primary_color || defaultConfig.primary_color);
+            document.documentElement.style.setProperty('--surface-color', config.secondary_surface_color || defaultConfig.secondary_surface_color);
+            document.documentElement.style.setProperty('--text-color', config.text_color || defaultConfig.text_color);
+            
+            const primaryButtons = document.querySelectorAll('.btn-primary');
+            primaryButtons.forEach(btn => {
+              btn.style.backgroundColor = config.primary_action_color || defaultConfig.primary_action_color;
+            });
+            
+            const systemNameElements = document.querySelectorAll('.system-name');
+            systemNameElements.forEach(el => {
+              el.textContent = config.system_name || defaultConfig.system_name;
+            });
+            
+            const facilityNameElements = document.querySelectorAll('.facility-name');
+            facilityNameElements.forEach(el => {
+              el.textContent = config.facility_name || defaultConfig.facility_name;
+            });
+            
+            const totalPatientsLabels = document.querySelectorAll('.total-patients-label');
+            totalPatientsLabels.forEach(el => {
+              el.textContent = config.total_patients_label || defaultConfig.total_patients_label;
+            });
+            
+            const criticalCasesLabels = document.querySelectorAll('.critical-cases-label');
+            criticalCasesLabels.forEach(el => {
+              el.textContent = config.critical_cases_label || defaultConfig.critical_cases_label;
+            });
+            
+            const todaysVisitsLabels = document.querySelectorAll('.todays-visits-label');
+            todaysVisitsLabels.forEach(el => {
+              el.textContent = config.todays_visits_label || defaultConfig.todays_visits_label;
+            });
+          },
+          mapToCapabilities: (config) => ({
+            recolorables: [
+              {
+                get: () => config.primary_color || defaultConfig.primary_color,
+                set: (value) => {
+                  if (window.elementSdk) {
+                    window.elementSdk.setConfig({ primary_color: value });
+                  }
+                }
+              },
+              {
+                get: () => config.secondary_surface_color || defaultConfig.secondary_surface_color,
+                set: (value) => {
+                  if (window.elementSdk) {
+                    window.elementSdk.setConfig({ secondary_surface_color: value });
+                  }
+                }
+              },
+              {
+                get: () => config.text_color || defaultConfig.text_color,
+                set: (value) => {
+                  if (window.elementSdk) {
+                    window.elementSdk.setConfig({ text_color: value });
+                  }
+                }
+              },
+              {
+                get: () => config.primary_action_color || defaultConfig.primary_action_color,
+                set: (value) => {
+                  if (window.elementSdk) {
+                    window.elementSdk.setConfig({ primary_action_color: value });
+                  }
+                }
+              },
+              {
+                get: () => config.secondary_action_color || defaultConfig.secondary_action_color,
+                set: (value) => {
+                  if (window.elementSdk) {
+                    window.elementSdk.setConfig({ secondary_action_color: value });
+                  }
+                }
+              }
+            ],
+            borderables: [],
+            fontEditable: undefined,
+            fontSizeable: undefined
+          }),
+          mapToEditPanelValues: (config) => new Map([
+            ["system_name", config.system_name || defaultConfig.system_name],
+            ["facility_name", config.facility_name || defaultConfig.facility_name],
+            ["total_patients_label", config.total_patients_label || defaultConfig.total_patients_label],
+            ["critical_cases_label", config.critical_cases_label || defaultConfig.critical_cases_label],
+            ["todays_visits_label", config.todays_visits_label || defaultConfig.todays_visits_label]
+          ])
+        });
+      }
+    }
+    
+    function showNotification(message, type = 'success') {
+      const notification = document.createElement('div');
+      notification.className = 'notification';
+      notification.style.borderLeftColor = type === 'success' ? '#10b981' : '#ef4444';
+      notification.innerHTML = `
+        <div style="display: flex; align-items: center; gap: 12px;">
+          <div style="font-weight: 500; color: #111827;">${message}</div>
+        </div>
+      `;
+      document.body.appendChild(notification);
+      
+      setTimeout(() => {
+        notification.remove();
+      }, 3000);
+    }
+    
+    function hasPermission(action) {
+      if (!currentUser) return false;
+      
+      switch (action) {
+        case 'create':
+          return currentUser.role === ROLES.DOCTOR || currentUser.role === ROLES.STAFF;
+        case 'edit':
+          return currentUser.role === ROLES.DOCTOR;
+        case 'delete':
+          return currentUser.role === ROLES.DOCTOR;
+        case 'view':
+          return true;
+        default:
+          return false;
+      }
+    }
+    
+    function handleLogin(e) {
+      e.preventDefault();
+      const username = document.getElementById('username').value;
+      const password = document.getElementById('password').value;
+      
+      const user = DEMO_USERS.find(u => u.username === username && u.password === password);
+      
+      if (user) {
+        currentUser = user;
+        currentView = 'dashboard';
+        renderCurrentView();
+        showNotification(`Welcome back, ${user.name}!`);
+      } else {
+        showNotification('Invalid credentials. Try: dr.smith / doctor123', 'error');
+      }
+    }
+    
+    function handleLogout() {
+      currentUser = null;
+      currentView = 'login';
+      selectedPatient = null;
+      renderCurrentView();
+    }
+    
+    function navigateTo(view) {
+      currentView = view;
+      selectedPatient = null;
+      renderCurrentView();
+    }
+    
+    function viewPatientDetail(patientId) {
+      selectedPatient = patients.find(p => p.id === patientId);
+      if (selectedPatient) {
+        currentView = 'patient-detail';
+        renderCurrentView();
+      }
+    }
+    
+    async function handleAddPatient(e) {
+      e.preventDefault();
+      
+      if (patients.length >= 999) {
+        showNotification('Maximum limit of 999 patients reached. Please archive some records first.', 'error');
+        return;
+      }
+      
+      const formData = new FormData(e.target);
+      const patient = {
+        id: 'PT' + Date.now(),
+        type: 'patient',
+        firstName: formData.get('firstName'),
+        lastName: formData.get('lastName'),
+        dateOfBirth: formData.get('dateOfBirth'),
+        gender: formData.get('gender'),
+        phone: formData.get('phone'),
+        email: formData.get('email'),
+        address: formData.get('address'),
+        bloodType: formData.get('bloodType'),
+        allergies: formData.get('allergies'),
+        conditions: formData.get('conditions'),
+        status: formData.get('status'),
+        lastVisit: new Date().toISOString(),
+        createdAt: new Date().toISOString(),
+        createdBy: currentUser.name
+      };
+      
+      isLoading = true;
+      renderCurrentView();
+      
+      const result = await window.dataSdk.create(patient);
+      
+      isLoading = false;
+      
+      if (result.isOk) {
+        showNotification('Patient added successfully');
+        closeModal();
+      } else {
+        showNotification('Failed to add patient. Please try again.', 'error');
+        renderCurrentView();
+      }
+    }
+    
+    async function handleUpdatePatient(e) {
+      e.preventDefault();
+      
+      const formData = new FormData(e.target);
+      const updatedPatient = {
+        ...selectedPatient,
+        firstName: formData.get('firstName'),
+        lastName: formData.get('lastName'),
+        dateOfBirth: formData.get('dateOfBirth'),
+        gender: formData.get('gender'),
+        phone: formData.get('phone'),
+        email: formData.get('email'),
+        address: formData.get('address'),
+        bloodType: formData.get('bloodType'),
+        allergies: formData.get('allergies'),
+        conditions: formData.get('conditions'),
+        status: formData.get('status')
+      };
+      
+      isLoading = true;
+      renderCurrentView();
+      
+      const result = await window.dataSdk.update(updatedPatient);
+      
+      isLoading = false;
+      
+      if (result.isOk) {
+        showNotification('Patient updated successfully');
+        closeModal();
+      } else {
+        showNotification('Failed to update patient. Please try again.', 'error');
+        renderCurrentView();
+      }
+    }
+    
+    function showDeleteConfirmation(patient) {
+      const modal = document.createElement('div');
+      modal.className = 'modal-backdrop';
+      modal.innerHTML = `
+        <div class="modal-content" style="max-width: 400px;">
+          <h3 style="font-size: 18px; font-weight: 600; margin-bottom: 12px; color: #111827;">Confirm Deletion</h3>
+          <p style="color: #6b7280; margin-bottom: 24px;">Are you sure you want to delete the record for ${patient.firstName} ${patient.lastName}? This action cannot be undone.</p>
+          <div style="display: flex; gap: 12px; justify-content: flex-end;">
+            <button class="btn btn-secondary" onclick="closeModal()">Cancel</button>
+            <button class="btn" style="background-color: #dc2626; color: white;" onclick="handleDeletePatient('${patient.__backendId}')">Delete Patient</button>
+          </div>
+        </div>
+      `;
+      document.body.appendChild(modal);
+    }
+    
+    async function handleDeletePatient(backendId) {
+      const patient = patients.find(p => p.__backendId === backendId);
+      if (!patient) return;
+      
+      isLoading = true;
+      closeModal();
+      renderCurrentView();
+      
+      const result = await window.dataSdk.delete(patient);
+      
+      isLoading = false;
+      
+      if (result.isOk) {
+        showNotification('Patient deleted successfully');
+        if (currentView === 'patient-detail') {
+          navigateTo('patients');
+        }
+      } else {
+        showNotification('Failed to delete patient. Please try again.', 'error');
+        renderCurrentView();
+      }
+    }
+    
+    function openAddPatientModal() {
+      const modal = document.createElement('div');
+      modal.className = 'modal-backdrop';
+      modal.innerHTML = `
+        <div class="modal-content">
+          <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 24px;">
+            <h3 style="font-size: 20px; font-weight: 600; color: #111827;">Add New Patient</h3>
+            <button onclick="closeModal()" style="background: none; border: none; font-size: 24px; color: #9ca3af; cursor: pointer;">&times;</button>
+          </div>
+          <form onsubmit="handleAddPatient(event)">
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-bottom: 16px;">
+              <div>
+                <label style="display: block; margin-bottom: 6px; font-size: 14px; font-weight: 500; color: #374151;">First Name</label>
+                <input type="text" name="firstName" class="form-input" required>
+              </div>
+              <div>
+                <label style="display: block; margin-bottom: 6px; font-size: 14px; font-weight: 500; color: #374151;">Last Name</label>
+                <input type="text" name="lastName" class="form-input" required>
+              </div>
+            </div>
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-bottom: 16px;">
+              <div>
+                <label style="display: block; margin-bottom: 6px; font-size: 14px; font-weight: 500; color: #374151;">Date of Birth</label>
+                <input type="date" name="dateOfBirth" class="form-input" required>
+              </div>
+              <div>
+                <label style="display: block; margin-bottom: 6px; font-size: 14px; font-weight: 500; color: #374151;">Gender</label>
+                <select name="gender" class="form-input" required>
+                  <option value="Male">Male</option>
+                  <option value="Female">Female</option>
+                  <option value="Other">Other</option>
+                </select>
+              </div>
+            </div>
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-bottom: 16px;">
+              <div>
+                <label style="display: block; margin-bottom: 6px; font-size: 14px; font-weight: 500; color: #374151;">Phone</label>
+                <input type="tel" name="phone" class="form-input" required>
+              </div>
+              <div>
+                <label style="display: block; margin-bottom: 6px; font-size: 14px; font-weight: 500; color: #374151;">Email</label>
+                <input type="email" name="email" class="form-input">
+              </div>
+            </div>
+            <div style="margin-bottom: 16px;">
+              <label style="display: block; margin-bottom: 6px; font-size: 14px; font-weight: 500; color: #374151;">Address</label>
+              <input type="text" name="address" class="form-input">
+            </div>
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-bottom: 16px;">
+              <div>
+                <label style="display: block; margin-bottom: 6px; font-size: 14px; font-weight: 500; color: #374151;">Blood Type</label>
+                <select name="bloodType" class="form-input">
+                  <option value="">Select</option>
+                  <option value="A+">A+</option>
+                  <option value="A-">A-</option>
+                  <option value="B+">B+</option>
+                  <option value="B-">B-</option>
+                  <option value="AB+">AB+</option>
+                  <option value="AB-">AB-</option>
+                  <option value="O+">O+</option>
+                  <option value="O-">O-</option>
+                </select>
+              </div>
+              <div>
+                <label style="display: block; margin-bottom: 6px; font-size: 14px; font-weight: 500; color: #374151;">Status</label>
+                <select name="status" class="form-input" required>
+                  <option value="Stable">Stable</option>
+                  <option value="Critical">Critical</option>
+                  <option value="Recovering">Recovering</option>
+                </select>
+              </div>
+            </div>
+            <div style="margin-bottom: 16px;">
+              <label style="display: block; margin-bottom: 6px; font-size: 14px; font-weight: 500; color: #374151;">Allergies</label>
+              <input type="text" name="allergies" class="form-input" placeholder="e.g., Penicillin, Peanuts">
+            </div>
+            <div style="margin-bottom: 24px;">
+              <label style="display: block; margin-bottom: 6px; font-size: 14px; font-weight: 500; color: #374151;">Medical Conditions</label>
+              <textarea name="conditions" class="form-input" rows="3" placeholder="e.g., Diabetes, Hypertension"></textarea>
+            </div>
+            <div style="display: flex; gap: 12px; justify-content: flex-end;">
+              <button type="button" class="btn btn-secondary" onclick="closeModal()">Cancel</button>
+              <button type="submit" class="btn btn-primary" ${isLoading ? 'disabled' : ''}>
+                ${isLoading ? '<div class="loading-spinner"></div>' : ''} Add Patient
+              </button>
+            </div>
+          </form>
+        </div>
+      `;
+      document.body.appendChild(modal);
+    }
+    
+    function openEditPatientModal(patient) {
+      const modal = document.createElement('div');
+      modal.className = 'modal-backdrop';
+      modal.innerHTML = `
+        <div class="modal-content">
+          <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 24px;">
+            <h3 style="font-size: 20px; font-weight: 600; color: #111827;">Edit Patient</h3>
+            <button onclick="closeModal()" style="background: none; border: none; font-size: 24px; color: #9ca3af; cursor: pointer;">&times;</button>
+          </div>
+          <form onsubmit="handleUpdatePatient(event)">
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-bottom: 16px;">
+              <div>
+                <label style="display: block; margin-bottom: 6px; font-size: 14px; font-weight: 500; color: #374151;">First Name</label>
+                <input type="text" name="firstName" class="form-input" value="${patient.firstName}" required>
+              </div>
+              <div>
+                <label style="display: block; margin-bottom: 6px; font-size: 14px; font-weight: 500; color: #374151;">Last Name</label>
+                <input type="text" name="lastName" class="form-input" value="${patient.lastName}" required>
+              </div>
+            </div>
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-bottom: 16px;">
+              <div>
+                <label style="display: block; margin-bottom: 6px; font-size: 14px; font-weight: 500; color: #374151;">Date of Birth</label>
+                <input type="date" name="dateOfBirth" class="form-input" value="${patient.dateOfBirth}" required>
+              </div>
+              <div>
+                <label style="display: block; margin-bottom: 6px; font-size: 14px; font-weight: 500; color: #374151;">Gender</label>
+                <select name="gender" class="form-input" required>
+                  <option value="Male" ${patient.gender === 'Male' ? 'selected' : ''}>Male</option>
+                  <option value="Female" ${patient.gender === 'Female' ? 'selected' : ''}>Female</option>
+                  <option value="Other" ${patient.gender === 'Other' ? 'selected' : ''}>Other</option>
+                </select>
+              </div>
+            </div>
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-bottom: 16px;">
+              <div>
+                <label style="display: block; margin-bottom: 6px; font-size: 14px; font-weight: 500; color: #374151;">Phone</label>
+                <input type="tel" name="phone" class="form-input" value="${patient.phone}" required>
+              </div>
+              <div>
+                <label style="display: block; margin-bottom: 6px; font-size: 14px; font-weight: 500; color: #374151;">Email</label>
+                <input type="email" name="email" class="form-input" value="${patient.email || ''}">
+              </div>
+            </div>
+            <div style="margin-bottom: 16px;">
+              <label style="display: block; margin-bottom: 6px; font-size: 14px; font-weight: 500; color: #374151;">Address</label>
+              <input type="text" name="address" class="form-input" value="${patient.address || ''}">
+            </div>
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-bottom: 16px;">
+              <div>
+                <label style="display: block; margin-bottom: 6px; font-size: 14px; font-weight: 500; color: #374151;">Blood Type</label>
+                <select name="bloodType" class="form-input">
+                  <option value="">Select</option>
+                  <option value="A+" ${patient.bloodType === 'A+' ? 'selected' : ''}>A+</option>
+                  <option value="A-" ${patient.bloodType === 'A-' ? 'selected' : ''}>A-</option>
+                  <option value="B+" ${patient.bloodType === 'B+' ? 'selected' : ''}>B+</option>
+                  <option value="B-" ${patient.bloodType === 'B-' ? 'selected' : ''}>B-</option>
+                  <option value="AB+" ${patient.bloodType === 'AB+' ? 'selected' : ''}>AB+</option>
+                  <option value="AB-" ${patient.bloodType === 'AB-' ? 'selected' : ''}>AB-</option>
+                  <option value="O+" ${patient.bloodType === 'O+' ? 'selected' : ''}>O+</option>
+                  <option value="O-" ${patient.bloodType === 'O-' ? 'selected' : ''}>O-</option>
+                </select>
+              </div>
+              <div>
+                <label style="display: block; margin-bottom: 6px; font-size: 14px; font-weight: 500; color: #374151;">Status</label>
+                <select name="status" class="form-input" required>
+                  <option value="Stable" ${patient.status === 'Stable' ? 'selected' : ''}>Stable</option>
+                  <option value="Critical" ${patient.status === 'Critical' ? 'selected' : ''}>Critical</option>
+                  <option value="Recovering" ${patient.status === 'Recovering' ? 'selected' : ''}>Recovering</option>
+                </select>
+              </div>
+            </div>
+            <div style="margin-bottom: 16px;">
+              <label style="display: block; margin-bottom: 6px; font-size: 14px; font-weight: 500; color: #374151;">Allergies</label>
+              <input type="text" name="allergies" class="form-input" value="${patient.allergies || ''}" placeholder="e.g., Penicillin, Peanuts">
+            </div>
+            <div style="margin-bottom: 24px;">
+              <label style="display: block; margin-bottom: 6px; font-size: 14px; font-weight: 500; color: #374151;">Medical Conditions</label>
+              <textarea name="conditions" class="form-input" rows="3" placeholder="e.g., Diabetes, Hypertension">${patient.conditions || ''}</textarea>
+            </div>
+            <div style="display: flex; gap: 12px; justify-content: flex-end;">
+              <button type="button" class="btn btn-secondary" onclick="closeModal()">Cancel</button>
+              <button type="submit" class="btn btn-primary" ${isLoading ? 'disabled' : ''}>
+                ${isLoading ? '<div class="loading-spinner"></div>' : ''} Update Patient
+              </button>
+            </div>
+          </form>
+        </div>
+      `;
+      document.body.appendChild(modal);
+    }
+    
+    function closeModal() {
+      const modal = document.querySelector('.modal-backdrop');
+      if (modal) {
+        modal.remove();
+      }
+    }
+    
+    function renderLoginScreen() {
+      const config = window.elementSdk ? window.elementSdk.config : defaultConfig;
+      
+      return `
+        <div style="min-height: 100%; display: flex; align-items: center; justify-content: center; padding: 20px; background: linear-gradient(135deg, ${config.primary_color || defaultConfig.primary_color}15 0%, ${config.primary_color || defaultConfig.primary_color}05 100%);">
+          <div class="card" style="max-width: 440px; width: 100%; padding: 48px 40px;">
+            <div style="text-align: center; margin-bottom: 32px;">
+              <div style="width: 64px; height: 64px; background-color: ${config.primary_color || defaultConfig.primary_color}; border-radius: 12px; display: flex; align-items: center; justify-content: center; margin: 0 auto 16px;">
+                <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2">
+                  <path d="M22 12h-4l-3 9L9 3l-3 9H2"/>
+                </svg>
+              </div>
+              <h1 class="system-name" style="font-size: 24px; font-weight: 700; color: #111827; margin-bottom: 8px;">${config.system_name || defaultConfig.system_name}</h1>
+              <p class="facility-name" style="color: #6b7280; font-size: 14px;">${config.facility_name || defaultConfig.facility_name}</p>
+            </div>
+            
+            <form onsubmit="handleLogin(event)">
+              <div style="margin-bottom: 20px;">
+                <label for="username" style="display: block; margin-bottom: 8px; font-size: 14px; font-weight: 500; color: #374151;">Username</label>
+                <input type="text" id="username" class="form-input" placeholder="Enter your username" required>
+              </div>
+              
+              <div style="margin-bottom: 24px;">
+                <label for="password" style="display: block; margin-bottom: 8px; font-size: 14px; font-weight: 500; color: #374151;">Password</label>
+                <input type="password" id="password" class="form-input" placeholder="Enter your password" required>
+              </div>
+              
+              <button type="submit" class="btn btn-primary" style="width: 100%; padding: 12px;">Sign In</button>
+            </form>
+            
+            <div style="margin-top: 32px; padding-top: 24px; border-top: 1px solid #e5e7eb;">
+              <p style="font-size: 12px; color: #6b7280; margin-bottom: 12px; font-weight: 500;">Demo Accounts:</p>
+              <div style="display: flex; flex-direction: column; gap: 8px; font-size: 12px; color: #6b7280;">
+                <div style="background-color: #f9fafb; padding: 8px 12px; border-radius: 6px;">
+                  <strong>Doctor:</strong> dr.smith / doctor123
+                </div>
+                <div style="background-color: #f9fafb; padding: 8px 12px; border-radius: 6px;">
+                  <strong>Staff:</strong> nurse.jones / staff123
+                </div>
+                <div style="background-color: #f9fafb; padding: 8px 12px; border-radius: 6px;">
+                  <strong>Viewer:</strong> viewer / view123
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+    
+    function renderSidebar() {
+      const config = window.elementSdk ? window.elementSdk.config : defaultConfig;
+      
+      return `
+        <div style="width: 260px; background-color: white; border-right: 1px solid #e5e7eb; display: flex; flex-direction: column; height: 100%;">
+          <div style="padding: 24px 20px; border-bottom: 1px solid #e5e7eb;">
+            <div style="display: flex; align-items: center; gap: 12px;">
+              <div style="width: 40px; height: 40px; background-color: ${config.primary_color || defaultConfig.primary_color}; border-radius: 8px; display: flex; align-items: center; justify-content: center; flex-shrink: 0;">
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2">
+                  <path d="M22 12h-4l-3 9L9 3l-3 9H2"/>
+                </svg>
+              </div>
+              <div style="min-width: 0;">
+                <div class="system-name" style="font-weight: 600; font-size: 16px; color: #111827; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">${config.system_name || defaultConfig.system_name}</div>
+                <div class="facility-name" style="font-size: 12px; color: #6b7280; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">${config.facility_name || defaultConfig.facility_name}</div>
+              </div>
+            </div>
+          </div>
+          
+          <nav style="flex: 1; padding: 16px 12px; overflow-y: auto;">
+            <div class="nav-item ${currentView === 'dashboard' ? 'active' : ''}" onclick="navigateTo('dashboard')">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="margin-right: 12px;">
+                <rect x="3" y="3" width="7" height="7"/>
+                <rect x="14" y="3" width="7" height="7"/>
+                <rect x="14" y="14" width="7" height="7"/>
+                <rect x="3" y="14" width="7" height="7"/>
+              </svg>
+              Dashboard
+            </div>
+            
+            <div class="nav-item ${currentView === 'patients' || currentView === 'patient-detail' ? 'active' : ''}" onclick="navigateTo('patients')">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="margin-right: 12px;">
+                <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/>
+                <circle cx="9" cy="7" r="4"/>
+                <path d="M23 21v-2a4 4 0 0 0-3-3.87"/>
+                <path d="M16 3.13a4 4 0 0 1 0 7.75"/>
+              </svg>
+              Patients
+            </div>
+            
+            <div class="nav-item" style="opacity: 0.5; cursor: not-allowed;">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="margin-right: 12px;">
+                <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/>
+                <circle cx="9" cy="7" r="4"/>
+              </svg>
+              Staff
+            </div>
+            
+            <div class="nav-item" style="opacity: 0.5; cursor: not-allowed;">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="margin-right: 12px;">
+                <circle cx="12" cy="12" r="3"/>
+                <path d="M12 1v6m0 6v6m5.2-13.2l-4.2 4.2m0 6l4.2 4.2M23 12h-6m-6 0H5m13.2 5.2l-4.2-4.2m0-6l4.2-4.2"/>
+              </svg>
+              Settings
+            </div>
+          </nav>
+          
+          <div style="padding: 16px 12px; border-top: 1px solid #e5e7eb;">
+            <div style="display: flex; align-items: center; gap: 12px; padding: 12px; background-color: #f9fafb; border-radius: 8px; margin-bottom: 8px;">
+              <div style="width: 36px; height: 36px; border-radius: 50%; background-color: ${config.primary_color || defaultConfig.primary_color}; display: flex; align-items: center; justify-content: center; color: white; font-weight: 600; font-size: 14px; flex-shrink: 0;">
+                ${currentUser.name.charAt(0)}
+              </div>
+              <div style="min-width: 0; flex: 1;">
+                <div style="font-weight: 500; font-size: 14px; color: #111827; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">${currentUser.name}</div>
+                <div style="font-size: 12px; color: #6b7280; text-transform: capitalize;">${currentUser.role}</div>
+              </div>
+            </div>
+            <button class="btn btn-secondary" style="width: 100%;" onclick="handleLogout()">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/>
+                <polyline points="16 17 21 12 16 7"/>
+                <line x1="21" y1="12" x2="9" y2="12"/>
+              </svg>
+              Sign Out
+            </button>
+          </div>
+        </div>
+      `;
+    }
+    
+    function renderDashboard() {
+      const config = window.elementSdk ? window.elementSdk.config : defaultConfig;
+      const totalPatients = patients.length;
+      const criticalCases = patients.filter(p => p.status === 'Critical').length;
+      const todaysVisits = patients.filter(p => {
+        if (!p.lastVisit) return false;
+        const visitDate = new Date(p.lastVisit);
+        const today = new Date();
+        return visitDate.toDateString() === today.toDateString();
+      }).length;
+      
+      const recentPatients = [...patients]
+        .sort((a, b) => (b.lastVisit || 0) - (a.lastVisit || 0))
+        .slice(0, 5);
+      
+      const criticalPatients = patients.filter(p => p.status === 'Critical');
+      
+      return `
+        <div style="flex: 1; overflow-y: auto; background-color: #f9fafb;">
+          <div style="background-color: white; border-bottom: 1px solid #e5e7eb; padding: 20px 32px;">
+            <h1 style="font-size: 24px; font-weight: 600; color: #111827;">Dashboard</h1>
+            <p style="color: #6b7280; font-size: 14px; margin-top: 4px;">Welcome back, ${currentUser.name}</p>
+          </div>
+          
+          <div style="padding: 32px;">
+            <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 24px; margin-bottom: 32px;">
+              <div class="stat-card">
+                <div style="display: flex; justify-content: space-between; align-items: start; margin-bottom: 16px;">
+                  <div>
+                    <p class="total-patients-label" style="font-size: 14px; color: #6b7280; margin-bottom: 8px;">${config.total_patients_label || defaultConfig.total_patients_label}</p>
+                    <p style="font-size: 32px; font-weight: 700; color: #111827;">${totalPatients}</p>
+                  </div>
+                  <div style="width: 48px; height: 48px; background-color: ${config.primary_color || defaultConfig.primary_color}15; border-radius: 10px; display: flex; align-items: center; justify-content: center;">
+                    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="${config.primary_color || defaultConfig.primary_color}" stroke-width="2">
+                      <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/>
+                      <circle cx="9" cy="7" r="4"/>
+                      <path d="M23 21v-2a4 4 0 0 0-3-3.87"/>
+                      <path d="M16 3.13a4 4 0 0 1 0 7.75"/>
+                    </svg>
+                  </div>
+                </div>
+                <p style="font-size: 12px; color: #10b981;">
+                  <span style="font-weight: 600;">Active records</span>
+                </p>
+              </div>
+              
+              <div class="stat-card">
+                <div style="display: flex; justify-content: space-between; align-items: start; margin-bottom: 16px;">
+                  <div>
+                    <p class="critical-cases-label" style="font-size: 14px; color: #6b7280; margin-bottom: 8px;">${config.critical_cases_label || defaultConfig.critical_cases_label}</p>
+                    <p style="font-size: 32px; font-weight: 700; color: #111827;">${criticalCases}</p>
+                  </div>
+                  <div style="width: 48px; height: 48px; background-color: #fef2f2; border-radius: 10px; display: flex; align-items: center; justify-content: center;">
+                    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#dc2626" stroke-width="2">
+                      <circle cx="12" cy="12" r="10"/>
+                      <line x1="12" y1="8" x2="12" y2="12"/>
+                      <line x1="12" y1="16" x2="12.01" y2="16"/>
+                    </svg>
+                  </div>
+                </div>
+                <p style="font-size: 12px; color: #dc2626;">
+                  <span style="font-weight: 600;">Requires attention</span>
+                </p>
+              </div>
+              
+              <div class="stat-card">
+                <div style="display: flex; justify-content: space-between; align-items: start; margin-bottom: 16px;">
+                  <div>
+                    <p class="todays-visits-label" style="font-size: 14px; color: #6b7280; margin-bottom: 8px;">${config.todays_visits_label || defaultConfig.todays_visits_label}</p>
+                    <p style="font-size: 32px; font-weight: 700; color: #111827;">${todaysVisits}</p>
+                  </div>
+                  <div style="width: 48px; height: 48px; background-color: #f0fdf4; border-radius: 10px; display: flex; align-items: center; justify-content: center;">
+                    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#16a34a" stroke-width="2">
+                      <rect x="3" y="4" width="18" height="18" rx="2" ry="2"/>
+                      <line x1="16" y1="2" x2="16" y2="6"/>
+                      <line x1="8" y1="2" x2="8" y2="6"/>
+                      <line x1="3" y1="10" x2="21" y2="10"/>
+                    </svg>
+                  </div>
+                </div>
+                <p style="font-size: 12px; color: #16a34a;">
+                  <span style="font-weight: 600;">Appointments completed</span>
+                </p>
+              </div>
+            </div>
+            
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 24px;">
+              <div class="card" style="padding: 24px;">
+                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px;">
+                  <h3 style="font-size: 18px; font-weight: 600; color: #111827;">Recent Activity</h3>
+                </div>
+                
+                ${recentPatients.length === 0 ? `
+                  <div style="text-align: center; padding: 40px 20px;">
+                    <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="#d1d5db" stroke-width="1.5" style="margin: 0 auto 16px;">
+                      <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/>
+                      <circle cx="9" cy="7" r="4"/>
+                    </svg>
+                    <p style="color: #9ca3af; font-size: 14px;">No patient activity yet</p>
+                    ${hasPermission('create') ? `
+                      <button class="btn btn-primary" style="margin-top: 16px;" onclick="openAddPatientModal()">Add First Patient</button>
+                    ` : ''}
+                  </div>
+                ` : `
+                  <div style="display: flex; flex-direction: column; gap: 16px;">
+                    ${recentPatients.map(patient => `
+                      <div style="display: flex; justify-content: space-between; align-items: center; padding: 12px; background-color: #f9fafb; border-radius: 8px; cursor: pointer;" onclick="viewPatientDetail('${patient.id}')">
+                        <div style="display: flex; align-items: center; gap: 12px;">
+                          <div style="width: 40px; height: 40px; border-radius: 50%; background-color: ${config.primary_color || defaultConfig.primary_color}15; display: flex; align-items: center; justify-content: center; font-weight: 600; color: ${config.primary_color || defaultConfig.primary_color};">
+                            ${patient.firstName.charAt(0)}${patient.lastName.charAt(0)}
+                          </div>
+                          <div>
+                            <p style="font-weight: 500; color: #111827;">${patient.firstName} ${patient.lastName}</p>
+                            <p style="font-size: 12px; color: #6b7280;">ID: ${patient.id}</p>
+                          </div>
+                        </div>
+                        <span class="status-badge status-${patient.status.toLowerCase()}">${patient.status}</span>
+                      </div>
+                    `).join('')}
+                  </div>
+                `}
+              </div>
+              
+              <div class="card" style="padding: 24px;">
+                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px;">
+                  <h3 style="font-size: 18px; font-weight: 600; color: #111827;">Critical Patients</h3>
+                  ${criticalCases > 0 ? `<span class="status-badge status-critical">${criticalCases}</span>` : ''}
+                </div>
+                
+                ${criticalPatients.length === 0 ? `
+                  <div style="text-align: center; padding: 40px 20px;">
+                    <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="#10b981" stroke-width="1.5" style="margin: 0 auto 16px;">
+                      <polyline points="20 6 9 17 4 12"/>
+                    </svg>
+                    <p style="color: #10b981; font-size: 14px; font-weight: 500;">No critical cases</p>
+                    <p style="color: #9ca3af; font-size: 12px; margin-top: 4px;">All patients are stable</p>
+                  </div>
+                ` : `
+                  <div style="display: flex; flex-direction: column; gap: 16px;">
+                    ${criticalPatients.map(patient => `
+                      <div style="display: flex; justify-content: space-between; align-items: center; padding: 12px; background-color: #fef2f2; border-radius: 8px; border: 1px solid #fecaca; cursor: pointer;" onclick="viewPatientDetail('${patient.id}')">
+                        <div style="display: flex; align-items: center; gap: 12px;">
+                          <div style="width: 40px; height: 40px; border-radius: 50%; background-color: #dc2626; display: flex; align-items: center; justify-content: center; font-weight: 600; color: white;">
+                            ${patient.firstName.charAt(0)}${patient.lastName.charAt(0)}
+                          </div>
+                          <div>
+                            <p style="font-weight: 500; color: #111827;">${patient.firstName} ${patient.lastName}</p>
+                            <p style="font-size: 12px; color: #6b7280;">ID: ${patient.id}</p>
+                          </div>
+                        </div>
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#dc2626" stroke-width="2">
+                          <circle cx="12" cy="12" r="10"/>
+                          <line x1="12" y1="8" x2="12" y2="12"/>
+                          <line x1="12" y1="16" x2="12.01" y2="16"/>
+                        </svg>
+                      </div>
+                    `).join('')}
+                  </div>
+                `}
+              </div>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+    
+    function renderPatientList() {
+      const config = window.elementSdk ? window.elementSdk.config : defaultConfig;
+      
+      return `
+        <div style="flex: 1; overflow-y: auto; background-color: #f9fafb;">
+          <div style="background-color: white; border-bottom: 1px solid #e5e7eb; padding: 20px 32px;">
+            <div style="display: flex; justify-content: space-between; align-items: center;">
+              <div>
+                <h1 style="font-size: 24px; font-weight: 600; color: #111827;">Patient Records</h1>
+                <p style="color: #6b7280; font-size: 14px; margin-top: 4px;">${patients.length} total patients</p>
+              </div>
+              ${hasPermission('create') ? `
+                <button class="btn btn-primary" onclick="openAddPatientModal()">
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <line x1="12" y1="5" x2="12" y2="19"/>
+                    <line x1="5" y1="12" x2="19" y2="12"/>
+                  </svg>
+                  Add Patient
+                </button>
+              ` : ''}
+            </div>
+          </div>
+          
+          <div style="padding: 32px;">
+            ${patients.length === 0 ? `
+              <div class="card" style="padding: 60px 40px; text-align: center;">
+                <svg width="64" height="64" viewBox="0 0 24 24" fill="none" stroke="#d1d5db" stroke-width="1.5" style="margin: 0 auto 24px;">
+                  <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/>
+                  <circle cx="9" cy="7" r="4"/>
+                  <path d="M23 21v-2a4 4 0 0 0-3-3.87"/>
+                  <path d="M16 3.13a4 4 0 0 1 0 7.75"/>
+                </svg>
+                <h3 style="font-size: 20px; font-weight: 600; color: #111827; margin-bottom: 8px;">No patients yet</h3>
+                <p style="color: #6b7280; margin-bottom: 24px;">Get started by adding your first patient record</p>
+                ${hasPermission('create') ? `
+                  <button class="btn btn-primary" onclick="openAddPatientModal()">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                      <line x1="12" y1="5" x2="12" y2="19"/>
+                      <line x1="5" y1="12" x2="19" y2="12"/>
+                    </svg>
+                    Add First Patient
+                  </button>
+                ` : ''}
+              </div>
+            ` : `
+              <div class="card">
+                <div style="overflow-x: auto;">
+                  <table style="width: 100%; border-collapse: collapse;">
+                    <thead style="background-color: #f9fafb; border-bottom: 2px solid #e5e7eb;">
+                      <tr>
+                        <th style="padding: 16px 24px; text-align: left; font-size: 12px; font-weight: 600; color: #6b7280; text-transform: uppercase; letter-spacing: 0.5px;">Patient ID</th>
+                        <th style="padding: 16px 24px; text-align: left; font-size: 12px; font-weight: 600; color: #6b7280; text-transform: uppercase; letter-spacing: 0.5px;">Name</th>
+                        <th style="padding: 16px 24px; text-align: left; font-size: 12px; font-weight: 600; color: #6b7280; text-transform: uppercase; letter-spacing: 0.5px;">Age</th>
+                        <th style="padding: 16px 24px; text-align: left; font-size: 12px; font-weight: 600; color: #6b7280; text-transform: uppercase; letter-spacing: 0.5px;">Gender</th>
+                        <th style="padding: 16px 24px; text-align: left; font-size: 12px; font-weight: 600; color: #6b7280; text-transform: uppercase; letter-spacing: 0.5px;">Phone</th>
+                        <th style="padding: 16px 24px; text-align: left; font-size: 12px; font-weight: 600; color: #6b7280; text-transform: uppercase; letter-spacing: 0.5px;">Status</th>
+                        <th style="padding: 16px 24px; text-align: left; font-size: 12px; font-weight: 600; color: #6b7280; text-transform: uppercase; letter-spacing: 0.5px;">Last Visit</th>
+                        <th style="padding: 16px 24px; text-align: left; font-size: 12px; font-weight: 600; color: #6b7280; text-transform: uppercase; letter-spacing: 0.5px;">Actions</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      ${patients.map(patient => {
+                        const age = patient.dateOfBirth ? Math.floor((new Date() - new Date(patient.dateOfBirth)) / (365.25 * 24 * 60 * 60 * 1000)) : 'N/A';
+                        const lastVisit = patient.lastVisit ? new Date(patient.lastVisit).toLocaleDateString() : 'N/A';
+                        
+                        return `
+                          <tr class="table-row" style="cursor: pointer;" onclick="viewPatientDetail('${patient.id}')">
+                            <td style="padding: 16px 24px; font-size: 14px; font-weight: 500; color: ${config.primary_color || defaultConfig.primary_color};">${patient.id}</td>
+                            <td style="padding: 16px 24px;">
+                              <div style="display: flex; align-items: center; gap: 12px;">
+                                <div style="width: 36px; height: 36px; border-radius: 50%; background-color: ${config.primary_color || defaultConfig.primary_color}15; display: flex; align-items: center; justify-content: center; font-weight: 600; color: ${config.primary_color || defaultConfig.primary_color}; font-size: 14px;">
+                                  ${patient.firstName.charAt(0)}${patient.lastName.charAt(0)}
+                                </div>
+                                <div>
+                                  <div style="font-weight: 500; color: #111827;">${patient.firstName} ${patient.lastName}</div>
+                                </div>
+                              </div>
+                            </td>
+                            <td style="padding: 16px 24px; color: #6b7280;">${age}</td>
+                            <td style="padding: 16px 24px; color: #6b7280;">${patient.gender}</td>
+                            <td style="padding: 16px 24px; color: #6b7280;">${patient.phone}</td>
+                            <td style="padding: 16px 24px;">
+                              <span class="status-badge status-${patient.status.toLowerCase()}">${patient.status}</span>
+                            </td>
+                            <td style="padding: 16px 24px; color: #6b7280;">${lastVisit}</td>
+                            <td style="padding: 16px 24px;" onclick="event.stopPropagation()">
+                              <div style="display: flex; gap: 8px;">
+                                ${hasPermission('edit') ? `
+                                  <button class="btn btn-secondary" style="padding: 6px 12px; font-size: 12px;" onclick="event.stopPropagation(); openEditPatientModal(patients.find(p => p.id === '${patient.id}'))">
+                                    Edit
+                                  </button>
+                                ` : ''}
+                                ${hasPermission('delete') ? `
+                                  <button class="btn" style="padding: 6px 12px; font-size: 12px; background-color: #fee; color: #b91c1c; border: 1px solid #fecaca;" onclick="event.stopPropagation(); showDeleteConfirmation(patients.find(p => p.id === '${patient.id}'))">
+                                    Delete
+                                  </button>
+                                ` : ''}
+                              </div>
+                            </td>
+                          </tr>
+                        `;
+                      }).join('')}
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+            `}
+          </div>
+        </div>
+      `;
+    }
+    
+    function renderPatientDetail() {
+      if (!selectedPatient) {
+        navigateTo('patients');
+        return '';
+      }
+      
+      const config = window.elementSdk ? window.elementSdk.config : defaultConfig;
+      const age = selectedPatient.dateOfBirth ? Math.floor((new Date() - new Date(selectedPatient.dateOfBirth)) / (365.25 * 24 * 60 * 60 * 1000)) : 'N/A';
+      
+      return `
+        <div style="flex: 1; overflow-y: auto; background-color: #f9fafb;">
+          <div style="background-color: white; border-bottom: 1px solid #e5e7eb; padding: 20px 32px;">
+            <div style="display: flex; justify-content: space-between; align-items: center;">
+              <div style="display: flex; align-items: center; gap: 16px;">
+                <button class="btn btn-secondary" onclick="navigateTo('patients')">
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <polyline points="15 18 9 12 15 6"/>
+                  </svg>
+                  Back
+                </button>
+                <div>
+                  <h1 style="font-size: 24px; font-weight: 600; color: #111827;">${selectedPatient.firstName} ${selectedPatient.lastName}</h1>
+                  <p style="color: #6b7280; font-size: 14px; margin-top: 4px;">Patient ID: ${selectedPatient.id}</p>
+                </div>
+              </div>
+              <div style="display: flex; gap: 12px;">
+                ${hasPermission('edit') ? `
+                  <button class="btn btn-secondary" onclick="openEditPatientModal(selectedPatient)">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                      <path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/>
+                      <path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/>
+                    </svg>
+                    Edit
+                  </button>
+                ` : ''}
+                ${hasPermission('delete') ? `
+                  <button class="btn" style="background-color: #fee; color: #b91c1c; border: 1px solid #fecaca;" onclick="showDeleteConfirmation(selectedPatient)">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                      <polyline points="3 6 5 6 21 6"/>
+                      <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/>
+                    </svg>
+                    Delete
+                  </button>
+                ` : ''}
+              </div>
+            </div>
+          </div>
+          
+          <div style="padding: 32px;">
+            <div style="display: grid; grid-template-columns: 2fr 1fr; gap: 24px;">
+              <div style="display: flex; flex-direction: column; gap: 24px;">
+                <div class="card" style="padding: 24px;">
+                  <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px;">
+                    <h3 style="font-size: 18px; font-weight: 600; color: #111827;">Personal Information</h3>
+                    <span class="status-badge status-${selectedPatient.status.toLowerCase()}">${selectedPatient.status}</span>
+                  </div>
+                  
+                  <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 20px;">
+                    <div>
+                      <p style="font-size: 12px; color: #6b7280; margin-bottom: 4px; font-weight: 500;">Full Name</p>
+                      <p style="color: #111827; font-weight: 500;">${selectedPatient.firstName} ${selectedPatient.lastName}</p>
+                    </div>
+                    <div>
+                      <p style="font-size: 12px; color: #6b7280; margin-bottom: 4px; font-weight: 500;">Age</p>
+                      <p style="color: #111827; font-weight: 500;">${age} years</p>
+                    </div>
+                    <div>
+                      <p style="font-size: 12px; color: #6b7280; margin-bottom: 4px; font-weight: 500;">Gender</p>
+                      <p style="color: #111827; font-weight: 500;">${selectedPatient.gender}</p>
+                    </div>
+                    <div>
+                      <p style="font-size: 12px; color: #6b7280; margin-bottom: 4px; font-weight: 500;">Date of Birth</p>
+                      <p style="color: #111827; font-weight: 500;">${new Date(selectedPatient.dateOfBirth).toLocaleDateString()}</p>
+                    </div>
+                    <div>
+                      <p style="font-size: 12px; color: #6b7280; margin-bottom: 4px; font-weight: 500;">Blood Type</p>
+                      <p style="color: #111827; font-weight: 500;">${selectedPatient.bloodType || 'Not specified'}</p>
+                    </div>
+                    <div>
+                      <p style="font-size: 12px; color: #6b7280; margin-bottom: 4px; font-weight: 500;">Phone</p>
+                      <p style="color: #111827; font-weight: 500;">${selectedPatient.phone}</p>
+                    </div>
+                    <div style="grid-column: 1 / -1;">
+                      <p style="font-size: 12px; color: #6b7280; margin-bottom: 4px; font-weight: 500;">Email</p>
+                      <p style="color: #111827; font-weight: 500;">${selectedPatient.email || 'Not provided'}</p>
+                    </div>
+                    <div style="grid-column: 1 / -1;">
+                      <p style="font-size: 12px; color: #6b7280; margin-bottom: 4px; font-weight: 500;">Address</p>
+                      <p style="color: #111827; font-weight: 500;">${selectedPatient.address || 'Not provided'}</p>
+                    </div>
+                  </div>
+                </div>
+                
+                <div class="card" style="padding: 24px;">
+                  <h3 style="font-size: 18px; font-weight: 600; color: #111827; margin-bottom: 20px;">Medical History</h3>
+                  
+                  <div style="margin-bottom: 20px;">
+                    <p style="font-size: 12px; color: #6b7280; margin-bottom: 8px; font-weight: 500;">Known Allergies</p>
+                    ${selectedPatient.allergies ? `
+                      <div style="display: flex; flex-wrap: gap; gap: 8px;">
+                        ${selectedPatient.allergies.split(',').map(allergy => `
+                          <span style="background-color: #fef2f2; color: #991b1b; padding: 6px 12px; border-radius: 6px; font-size: 13px; border: 1px solid #fecaca;">
+                            ${allergy.trim()}
+                          </span>
+                        `).join('')}
+                      </div>
+                    ` : `
+                      <p style="color: #9ca3af; font-style: italic;">No known allergies</p>
+                    `}
+                  </div>
+                  
+                  <div>
+                    <p style="font-size: 12px; color: #6b7280; margin-bottom: 8px; font-weight: 500;">Current Conditions</p>
+                    ${selectedPatient.conditions ? `
+                      <p style="color: #111827; line-height: 1.6;">${selectedPatient.conditions}</p>
+                    ` : `
+                      <p style="color: #9ca3af; font-style: italic;">No conditions recorded</p>
+                    `}
+                  </div>
+                </div>
+                
+                <div class="card" style="padding: 24px;">
+                  <h3 style="font-size: 18px; font-weight: 600; color: #111827; margin-bottom: 20px;">Visit Timeline</h3>
+                  
+                  <div class="timeline-item">
+                    <div class="timeline-dot"></div>
+                    <div>
+                      <p style="font-weight: 500; color: #111827; margin-bottom: 4px;">Patient Registered</p>
+                      <p style="font-size: 13px; color: #6b7280; margin-bottom: 8px;">${selectedPatient.createdAt ? new Date(selectedPatient.createdAt).toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric' }) : 'N/A'}</p>
+                      <p style="font-size: 13px; color: #6b7280;">By ${selectedPatient.createdBy}</p>
+                    </div>
+                  </div>
+                  
+                  ${selectedPatient.lastVisit ? `
+                    <div class="timeline-item">
+                      <div class="timeline-dot" style="background-color: #10b981; box-shadow: 0 0 0 2px #10b981;"></div>
+                      <div>
+                        <p style="font-weight: 500; color: #111827; margin-bottom: 4px;">Last Visit</p>
+                        <p style="font-size: 13px; color: #6b7280;">${new Date(selectedPatient.lastVisit).toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric' })}</p>
+                      </div>
+                    </div>
+                  ` : ''}
+                </div>
+              </div>
+              
+              <div style="display: flex; flex-direction: column; gap: 24px;">
+                <div class="card" style="padding: 24px;">
+                  <h3 style="font-size: 18px; font-weight: 600; color: #111827; margin-bottom: 20px;">Quick Stats</h3>
+                  
+                  <div style="display: flex; flex-direction: column; gap: 16px;">
+                    <div style="padding: 16px; background-color: #f9fafb; border-radius: 8px;">
+                      <p style="font-size: 12px; color: #6b7280; margin-bottom: 4px;">Patient Since</p>
+                      <p style="font-weight: 600; color: #111827;">${selectedPatient.createdAt ? new Date(selectedPatient.createdAt).toLocaleDateString('en-US', { year: 'numeric', month: 'short' }) : 'N/A'}</p>
+                    </div>
+                    
+                    <div style="padding: 16px; background-color: #f9fafb; border-radius: 8px;">
+                      <p style="font-size: 12px; color: #6b7280; margin-bottom: 4px;">Last Visit</p>
+                      <p style="font-weight: 600; color: #111827;">${selectedPatient.lastVisit ? new Date(selectedPatient.lastVisit).toLocaleDateString() : 'N/A'}</p>
+                    </div>
+                    
+                    <div style="padding: 16px; background-color: #f9fafb; border-radius: 8px;">
+                      <p style="font-size: 12px; color: #6b7280; margin-bottom: 4px;">Current Status</p>
+                      <span class="status-badge status-${selectedPatient.status.toLowerCase()}" style="margin-top: 4px;">${selectedPatient.status}</span>
+                    </div>
+                  </div>
+                </div>
+                
+                <div class="card" style="padding: 24px; background: linear-gradient(135deg, ${config.primary_color || defaultConfig.primary_color}15 0%, ${config.primary_color || defaultConfig.primary_color}05 100%);">
+                  <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="${config.primary_color || defaultConfig.primary_color}" stroke-width="1.5" style="margin-bottom: 16px;">
+                    <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/>
+                    <polyline points="22 4 12 14.01 9 11.01"/>
+                  </svg>
+                  <h4 style="font-size: 16px; font-weight: 600; color: #111827; margin-bottom: 8px;">Record Complete</h4>
+                  <p style="font-size: 13px; color: #6b7280; line-height: 1.5;">This patient record contains all required information for medical care delivery.</p>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+    
+    function renderCurrentView() {
+      const app = document.getElementById('app');
+      
+      if (currentView === 'login') {
+        app.innerHTML = renderLoginScreen();
+        return;
+      }
+      
+      const mainLayout = `
+        <div style="display: flex; height: 100%; width: 100%;">
+          ${renderSidebar()}
+          ${currentView === 'dashboard' ? renderDashboard() : ''}
+          ${currentView === 'patients' ? renderPatientList() : ''}
+          ${currentView === 'patient-detail' ? renderPatientDetail() : ''}
+        </div>
+      `;
+      
+      app.innerHTML = mainLayout;
+    }
+    
+    initializeSDKs().then(() => {
+      renderCurrentView();
+    });
+  </script>
+ <script>(function(){function c(){var b=a.contentDocument||a.contentWindow.document;if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'9bab91beb795032b',t:'MTc2Nzg3Mzk5MS4wMDAwMDA='};var a=document.createElement('script');a.nonce='';a.src='/cdn-cgi/challenge-platform/scripts/jsd/main.js';document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script></body>
+</html>
